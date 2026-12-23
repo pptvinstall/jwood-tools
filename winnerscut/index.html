@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jackpot Calc">
+<title>JWood Lottery Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --gold-dim: #8B6F35;
+    --gold-glow: rgba(201,168,76,0.15);
+    --black: #0A0A0A;
+    --black-card: #111111;
+    --black-input: #181818;
+    --black-border: #242424;
+    --white: #F5F0E8;
+    --white-dim: #A89880;
+    --red: #C0392B;
+    --green: #27AE60;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 0%, rgba(201,168,76,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(201,168,76,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 0 120px 0;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 36px 24px 24px;
+    text-align: center;
+    border-bottom: 1px solid var(--black-border);
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .header-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--gold-light);
+    letter-spacing: 0.05em;
+    line-height: 1.1;
+  }
+
+  .header-title span {
+    color: var(--white);
+    font-weight: 600;
+  }
+
+  /* MODE TABS */
+  .mode-tabs {
+    display: flex;
+    margin: 20px 24px 0;
+    background: var(--black-card);
+    border: 1px solid var(--black-border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .mode-tab {
+    flex: 1;
+    padding: 10px 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: transparent;
+    border: none;
+    color: var(--white-dim);
+    cursor: pointer;
+    border-radius: 5px;
+    transition: all 0.2s ease;
+  }
+
+  .mode-tab.active {
+    background: var(--gold);
+    color: var(--black);
+  }
+
+  /* SECTION */
+  .section {
+    margin: 20px 24px 0;
+  }
+
+  .section-label {
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 10px;
+  }
+
+  /* INPUT CARD */
+  .card {
+    background: var(--black-card);
+    border: 1px solid var(--black-border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .card-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--black-border);
+    gap: 12px;
+  }
+
+  .card-row:last-child { border-bottom: none; }
+
+  .row-label {
+    font-size: 11px;
+    color: var(--white-dim);
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+    min-width: 110px;
+  }
+
+  .row-value {
+    font-size: 13px;
+    color: var(--white);
+    font-weight: 500;
+    text-align: right;
+  }
+
+  /* INPUTS */
+  input[type="number"], input[type="text"], select {
+    background: var(--black-input);
+    border: 1px solid var(--black-border);
+    border-radius: 6px;
+    color: var(--white);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 8px 10px;
+    text-align: right;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--gold);
+  }
+
+  select {
+    text-align: left;
+    cursor: pointer;
+  }
+
+  select option {
+    background: var(--black-card);
+    color: var(--white);
+  }
+
+  .input-prefix {
+    color: var(--gold-dim);
+    font-size: 12px;
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    max-width: 180px;
+  }
+
+  /* TOGGLE SWITCH */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--black-border);
+  }
+
+  .toggle-row:last-child { border-bottom: none; }
+
+  .toggle-label {
+    font-size: 11px;
+    color: var(--white-dim);
+    letter-spacing: 0.03em;
+  }
+
+  .toggle-sub {
+    font-size: 9px;
+    color: var(--gold-dim);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .switch {
+    position: relative;
+    width: 38px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  .switch input { opacity: 0; width: 0; height: 0; }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--black-border);
+    border-radius: 22px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .slider::before {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    left: 3px; top: 3px;
+    background: var(--white-dim);
+    border-radius: 50%;
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .switch input:checked + .slider { background: var(--gold); }
+  .switch input:checked + .slider::before {
+    transform: translateX(16px);
+    background: var(--black);
+  }
+
+  /* GAME SELECTOR */
+  .game-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .game-pill {
+    padding: 7px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 20px;
+    border: 1px solid var(--black-border);
+    background: var(--black-card);
+    color: var(--white-dim);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .game-pill.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: var(--gold-glow);
+  }
+
+  .game-pill.pb.active { border-color: #E74C3C; color: #E74C3C; background: rgba(231,76,60,0.1); }
+  .game-pill.mm.active { border-color: #3498DB; color: #3498DB; background: rgba(52,152,219,0.1); }
+  .game-pill.custom.active { border-color: var(--gold); color: var(--gold); background: var(--gold-glow); }
+
+  /* CALCULATE BUTTON */
+  .calc-btn {
+    width: 100%;
+    padding: 16px;
+    margin-top: 20px;
+    background: var(--gold);
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--black);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .calc-btn:active { transform: scale(0.98); opacity: 0.9; }
+  .calc-btn:hover { background: var(--gold-light); }
+
+  /* RESULTS */
+  .results-card {
+    background: var(--black-card);
+    border: 1px solid var(--black-border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 20px;
+  }
+
+  .results-header {
+    background: linear-gradient(135deg, #1A1400 0%, #0F0C00 100%);
+    border-bottom: 1px solid var(--gold-dim);
+    padding: 18px 20px;
+    text-align: center;
+  }
+
+  .results-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--gold-dim);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .results-amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 600;
+    color: var(--gold-light);
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+
+  .results-sub {
+    font-size: 10px;
+    color: var(--white-dim);
+    margin-top: 4px;
+    letter-spacing: 0.1em;
+  }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--black-border);
+  }
+
+  .result-row:last-child { border-bottom: none; }
+
+  .result-row.deduction .result-val { color: #E57373; }
+  .result-row.addition .result-val { color: #81C784; }
+  .result-row.subtotal { background: rgba(201,168,76,0.04); }
+  .result-row.subtotal .result-label { color: var(--gold); }
+  .result-row.subtotal .result-val { color: var(--gold); }
+  .result-row.final { 
+    background: linear-gradient(135deg, rgba(201,168,76,0.1), transparent);
+    border-top: 1px solid var(--gold-dim);
+  }
+  .result-row.final .result-label { 
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gold-light);
+  }
+  .result-row.final .result-val { 
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+
+  .result-label {
+    font-size: 11px;
+    color: var(--white-dim);
+    letter-spacing: 0.03em;
+  }
+
+  .result-label-sub {
+    font-size: 9px;
+    color: var(--gold-dim);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .result-val {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--white);
+    text-align: right;
+  }
+
+  /* BACK CALC RESULT */
+  .target-result {
+    background: linear-gradient(135deg, rgba(201,168,76,0.08), transparent);
+    border: 1px solid var(--gold-dim);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    margin-top: 20px;
+  }
+
+  .target-eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 8px;
+  }
+
+  .target-amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 38px;
+    font-weight: 600;
+    color: var(--gold-light);
+  }
+
+  .target-desc {
+    font-size: 10px;
+    color: var(--white-dim);
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+
+  /* DIVIDER */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 24px 0;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--black-border);
+  }
+
+  .divider-text {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+  }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--gold-glow);
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  /* HIDDEN */
+  .hidden { display: none !important; }
+
+  /* ANIMATE IN */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .results-card, .target-result {
+    animation: fadeUp 0.35s ease forwards;
+  }
+
+  /* PERCENT BAR */
+  .pct-bar-wrap {
+    padding: 6px 18px 12px;
+    border-bottom: 1px solid var(--black-border);
+  }
+
+  .pct-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--white-dim);
+    margin-bottom: 5px;
+    letter-spacing: 0.05em;
+  }
+
+  .pct-bar-track {
+    height: 4px;
+    background: var(--black-border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .pct-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold-light));
+    border-radius: 4px;
+    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* SMALL INFO */
+  .info-note {
+    font-size: 9px;
+    color: var(--gold-dim);
+    text-align: center;
+    margin-top: 12px;
+    letter-spacing: 0.05em;
+    line-height: 1.6;
+  }
+
+  /* LUMP TOGGLE GROUP */
+  .lump-group {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .lump-btn {
+    padding: 6px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 1px solid var(--black-border);
+    border-radius: 5px;
+    background: transparent;
+    color: var(--white-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .lump-btn.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: var(--gold-glow);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-eyebrow">JWood · Wealth Calculator</div>
+    <div class="header-title"><span>Jackpot</span> After Taxes</div>
+  </div>
+
+  <!-- MODE TABS -->
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="setMode('forward')">Jackpot → Net</button>
+    <button class="mode-tab" onclick="setMode('backward')">Target Net → Jackpot</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════ FORWARD MODE -->
+  <div id="forwardMode">
+
+    <!-- GAME SELECTION -->
+    <div class="section">
+      <div class="section-label">Game</div>
+      <div class="game-pills">
+        <button class="game-pill active" onclick="setGame('f5',this)">Fantasy 5</button>
+        <button class="game-pill pb" onclick="setGame('pb',this)">Powerball</button>
+        <button class="game-pill mm" onclick="setGame('mm',this)">Mega Millions</button>
+        <button class="game-pill custom" onclick="setGame('custom',this)">Custom</button>
+      </div>
+    </div>
+
+    <!-- JACKPOT INPUT -->
+    <div class="section">
+      <div class="section-label">Advertised Jackpot</div>
+      <div class="card">
+        <div class="card-row">
+          <span class="row-label">Jackpot Amount</span>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="jackpotInput" placeholder="0" oninput="onJackpotChange()">
+          </div>
+        </div>
+        <!-- Lump sum row -->
+        <div class="card-row">
+          <div>
+            <span class="row-label">Cash Lump Sum</span>
+          </div>
+          <div class="lump-group">
+            <button class="lump-btn active" id="lumpAutoBtn" onclick="setLumpMode('auto')">~60%</button>
+            <button class="lump-btn" id="lumpManualBtn" onclick="setLumpMode('manual')">Custom</button>
+          </div>
+        </div>
+        <div class="card-row" id="lumpManualRow" style="display:none;">
+          <span class="row-label">Custom Cash Value</span>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="lumpManualInput" placeholder="0" oninput="renderForwardResults()">
+          </div>
+        </div>
+        <div class="card-row" id="lumpPreviewRow">
+          <span class="row-label" style="color:var(--gold-dim);">Lump Sum Est.</span>
+          <span class="row-value" id="lumpPreview" style="color:var(--gold-dim);">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATE TAX -->
+    <div class="section">
+      <div class="section-label">Tax Location</div>
+      <div class="card">
+        <div class="card-row">
+          <span class="row-label">State</span>
+          <select id="stateSelect" onchange="renderForwardResults()" style="max-width:180px; text-align:right;">
+          </select>
+        </div>
+        <div class="card-row" id="localTaxRow">
+          <span class="row-label">Local / City Tax</span>
+          <div class="input-wrap">
+            <span class="input-prefix">%</span>
+            <input type="number" id="localTaxInput" placeholder="0" step="0.01" oninput="renderForwardResults()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEES -->
+    <div class="section">
+      <div class="section-label">Fees & Deductions</div>
+      <div class="card">
+        <div class="toggle-row">
+          <div>
+            <span class="toggle-label">Attorney / Financial Advisor</span>
+            <span class="toggle-sub">1–3% of lump sum — adjust below</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleAdvisor" onchange="toggleFeeInput('advisorFeeRow', this.checked); renderForwardResults();">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="card-row hidden" id="advisorFeeRow">
+          <span class="row-label">Fee Percentage</span>
+          <div class="input-wrap">
+            <span class="input-prefix">%</span>
+            <input type="number" id="advisorFeeInput" value="2" step="0.1" max="10" oninput="renderForwardResults()">
+          </div>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <span class="toggle-label">Trust / LLC Setup</span>
+            <span class="toggle-sub">One-time flat fee estimate</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleTrust" onchange="toggleFeeInput('trustFeeRow', this.checked); renderForwardResults();">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="card-row hidden" id="trustFeeRow">
+          <span class="row-label">Setup Fee</span>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="trustFeeInput" value="3000" step="500" oninput="renderForwardResults()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="calc-btn" onclick="renderForwardResults()">Calculate My Take-Home</button>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="section" id="forwardResults"></div>
+
+  </div><!-- /forwardMode -->
+
+  <!-- ═══════════════════════════════════════ BACKWARD MODE -->
+  <div id="backwardMode" class="hidden">
+
+    <!-- TARGET NET -->
+    <div class="section">
+      <div class="section-label">Your Target</div>
+      <div class="card">
+        <div class="card-row">
+          <span class="row-label">I want to pocket</span>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="targetNetInput" placeholder="0" oninput="renderBackwardResults()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATE TAX (back) -->
+    <div class="section">
+      <div class="section-label">Tax Location</div>
+      <div class="card">
+        <div class="card-row">
+          <span class="row-label">State</span>
+          <select id="stateSelectBack" onchange="renderBackwardResults()" style="max-width:180px; text-align:right;">
+          </select>
+        </div>
+        <div class="card-row">
+          <span class="row-label">Local / City Tax</span>
+          <div class="input-wrap">
+            <span class="input-prefix">%</span>
+            <input type="number" id="localTaxInputBack" placeholder="0" step="0.01" oninput="renderBackwardResults()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEES (back) -->
+    <div class="section">
+      <div class="section-label">Fees & Deductions</div>
+      <div class="card">
+        <div class="toggle-row">
+          <div>
+            <span class="toggle-label">Attorney / Financial Advisor</span>
+            <span class="toggle-sub">1–3% of lump sum</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleAdvisorBack" onchange="toggleFeeInput('advisorFeeRowBack', this.checked); renderBackwardResults();">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="card-row hidden" id="advisorFeeRowBack">
+          <span class="row-label">Fee Percentage</span>
+          <div class="input-wrap">
+            <span class="input-prefix">%</span>
+            <input type="number" id="advisorFeeInputBack" value="2" step="0.1" max="10" oninput="renderBackwardResults()">
+          </div>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <span class="toggle-label">Trust / LLC Setup</span>
+            <span class="toggle-sub">One-time flat fee</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleTrustBack" onchange="toggleFeeInput('trustFeeRowBack', this.checked); renderBackwardResults();">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="card-row hidden" id="trustFeeRowBack">
+          <span class="row-label">Setup Fee</span>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="trustFeeInputBack" value="3000" step="500" oninput="renderBackwardResults()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="calc-btn" onclick="renderBackwardResults()">Find My Required Jackpot</button>
+    </div>
+
+    <!-- BACK RESULTS -->
+    <div class="section" id="backwardResults"></div>
+
+  </div><!-- /backwardMode -->
+
+</div><!-- /container -->
+
+<script>
+// ─── STATE DATA ─────────────────────────────────────────────────────────────
+// State income tax rates on lottery winnings (2024/2025)
+// Source: state tax codes; some states have no lottery or no income tax
+const STATE_TAXES = [
+  {name:"Alabama", code:"AL", rate:5.0},
+  {name:"Alaska", code:"AK", rate:0, noLottery:true},
+  {name:"Arizona", code:"AZ", rate:2.5},
+  {name:"Arkansas", code:"AR", rate:4.4},
+  {name:"California", code:"CA", rate:13.3, note:"CA exempts state tax on lottery winnings"},
+  {name:"Colorado", code:"CO", rate:4.4},
+  {name:"Connecticut", code:"CT", rate:6.99},
+  {name:"Delaware", code:"DE", rate:6.6},
+  {name:"Florida", code:"FL", rate:0},
+  {name:"Georgia", code:"GA", rate:5.49},
+  {name:"Hawaii", code:"HI", rate:11.0, noLottery:true},
+  {name:"Idaho", code:"ID", rate:5.8},
+  {name:"Illinois", code:"IL", rate:4.95},
+  {name:"Indiana", code:"IN", rate:3.05},
+  {name:"Iowa", code:"IA", rate:6.0},
+  {name:"Kansas", code:"KS", rate:5.7},
+  {name:"Kentucky", code:"KY", rate:4.5},
+  {name:"Louisiana", code:"LA", rate:4.25},
+  {name:"Maine", code:"ME", rate:7.15},
+  {name:"Maryland", code:"MD", rate:5.75},
+  {name:"Massachusetts", code:"MA", rate:5.0},
+  {name:"Michigan", code:"MI", rate:4.25},
+  {name:"Minnesota", code:"MN", rate:9.85},
+  {name:"Mississippi", code:"MS", rate:5.0},
+  {name:"Missouri", code:"MO", rate:4.95},
+  {name:"Montana", code:"MT", rate:6.75},
+  {name:"Nebraska", code:"NE", rate:5.84},
+  {name:"Nevada", code:"NV", rate:0},
+  {name:"New Hampshire", code:"NH", rate:0},
+  {name:"New Jersey", code:"NJ", rate:10.75},
+  {name:"New Mexico", code:"NM", rate:5.9},
+  {name:"New York", code:"NY", rate:10.9},
+  {name:"North Carolina", code:"NC", rate:4.5},
+  {name:"North Dakota", code:"ND", rate:2.5},
+  {name:"Ohio", code:"OH", rate:3.99},
+  {name:"Oklahoma", code:"OK", rate:4.75},
+  {name:"Oregon", code:"OR", rate:9.9},
+  {name:"Pennsylvania", code:"PA", rate:3.07},
+  {name:"Rhode Island", code:"RI", rate:5.99},
+  {name:"South Carolina", code:"SC", rate:6.5},
+  {name:"South Dakota", code:"SD", rate:0},
+  {name:"Tennessee", code:"TN", rate:0},
+  {name:"Texas", code:"TX", rate:0},
+  {name:"Utah", code:"UT", rate:4.65, noLottery:true},
+  {name:"Vermont", code:"VT", rate:8.75},
+  {name:"Virginia", code:"VA", rate:5.75},
+  {name:"Washington", code:"WA", rate:0},
+  {name:"Washington D.C.", code:"DC", rate:10.75},
+  {name:"West Virginia", code:"WV", rate:6.5},
+  {name:"Wisconsin", code:"WI", rate:7.65},
+  {name:"Wyoming", code:"WY", rate:0},
+];
+
+// Federal: mandatory 24% withholding + effective top marginal up to 37%
+// Large jackpots land in the top 37% bracket (over $640,600 single filer, 2026)
+// Mandatory IRS withholding = 24%; additional owed at tax time up to 37%
+const FED_WITHHOLDING = 0.24;   // mandatory upfront
+// Note: for Fantasy 5 (smaller prizes) withholding threshold is $5,000+
+// We'll use 37% effective for any amount >$600k (clearly in top bracket)
+// For smaller amounts we'll calculate properly
+
+// Lump sum ratios by game (approximate; F5 is always cash)
+const LUMP_RATIOS = { f5:1.0, pb:0.60, mm:0.60, custom:0.60 };
+
+let currentGame = 'f5';
+let lumpMode = 'auto';
+let currentMode = 'forward';
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+function init() {
+  const selects = ['stateSelect', 'stateSelectBack'];
+  selects.forEach(id => {
+    const sel = document.getElementById(id);
+    STATE_TAXES.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.code;
+      opt.textContent = s.name + (s.noLottery ? ' *' : '') + (s.rate === 0 ? ' (0%)' : '');
+      if(s.code === 'GA') opt.selected = true;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+// ─── MODE ────────────────────────────────────────────────────────────────────
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-tab').forEach((t,i) => {
+    t.classList.toggle('active', (mode==='forward' && i===0)||(mode==='backward' && i===1));
+  });
+  document.getElementById('forwardMode').classList.toggle('hidden', mode !== 'forward');
+  document.getElementById('backwardMode').classList.toggle('hidden', mode !== 'backward');
+}
+
+// ─── GAME ────────────────────────────────────────────────────────────────────
+function setGame(game, el) {
+  currentGame = game;
+  document.querySelectorAll('.game-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  // F5 always cash — hide lump mode for F5
+  if(game === 'f5') {
+    document.getElementById('lumpAutoBtn').textContent = 'Cash Only';
+    document.getElementById('lumpManualRow').style.display = 'none';
+    document.getElementById('lumpManualBtn').style.opacity = '0.3';
+    document.getElementById('lumpManualBtn').disabled = true;
+    lumpMode = 'auto';
+    document.getElementById('lumpAutoBtn').classList.add('active');
+    document.getElementById('lumpManualBtn').classList.remove('active');
+  } else {
+    document.getElementById('lumpAutoBtn').textContent = '~60%';
+    document.getElementById('lumpManualBtn').style.opacity = '1';
+    document.getElementById('lumpManualBtn').disabled = false;
+  }
+  onJackpotChange();
+}
+
+// ─── LUMP MODE ───────────────────────────────────────────────────────────────
+function setLumpMode(mode) {
+  if(currentGame === 'f5') return;
+  lumpMode = mode;
+  document.getElementById('lumpAutoBtn').classList.toggle('active', mode==='auto');
+  document.getElementById('lumpManualBtn').classList.toggle('active', mode==='manual');
+  document.getElementById('lumpManualRow').style.display = mode==='manual' ? 'flex' : 'none';
+  renderForwardResults();
+}
+
+function onJackpotChange() {
+  const jack = parseFloat(document.getElementById('jackpotInput').value)||0;
+  const ratio = LUMP_RATIOS[currentGame]||0.60;
+  const lump = currentGame==='f5' ? jack : jack*ratio;
+  if(jack > 0) {
+    document.getElementById('lumpPreview').textContent = '$'+fmt(lump);
+  } else {
+    document.getElementById('lumpPreview').textContent = '—';
+  }
+  renderForwardResults();
+}
+
+// ─── TOGGLE FEE INPUT ────────────────────────────────────────────────────────
+function toggleFeeInput(rowId, show) {
+  document.getElementById(rowId).classList.toggle('hidden', !show);
+}
+
+// ─── TAX CALCULATION ─────────────────────────────────────────────────────────
+// Federal income tax, 2026 single-filer brackets (IRS Rev. Proc. 2025-32)
+function federalTax(taxable) {
+  if(taxable <= 0) return 0;
+  // 2026 single filer brackets (IRS Rev. Proc. 2025-32)
+  const brackets = [
+    [12400, 0.10],
+    [50400 - 12400, 0.12],
+    [105700 - 50400, 0.22],
+    [201775 - 105700, 0.24],
+    [256225 - 201775, 0.32],
+    [640600 - 256225, 0.35],
+    [Infinity, 0.37],
+  ];
+  let tax = 0, remaining = taxable;
+  for(const [bracket, rate] of brackets) {
+    const chunk = Math.min(remaining, bracket);
+    tax += chunk * rate;
+    remaining -= chunk;
+    if(remaining <= 0) break;
+  }
+  return tax;
+}
+
+// Mandatory withholding vs actual liability
+// IRS requires 24% withholding on prizes > $5,000
+// Effective liability uses full brackets above
+function calcFederal(lumpSum) {
+  const withheld = lumpSum >= 5000 ? lumpSum * FED_WITHHOLDING : 0;
+  const effectiveTax = federalTax(lumpSum);
+  // Return actual liability (what you truly owe)
+  return { withheld, effectiveTax, effective: effectiveTax / lumpSum };
+}
+
+function getStateRate(code) {
+  // California exempts lottery winnings from state income tax
+  if(code === 'CA') return 0;
+  return (STATE_TAXES.find(s=>s.code===code)||{rate:0}).rate / 100;
+}
+
+// ─── FORWARD CALCULATION ─────────────────────────────────────────────────────
+function calcForward(jackpot, stateCode, localPct, advisorPct, trustFee) {
+  if(!jackpot || jackpot <= 0) return null;
+
+  // Step 1: Lump sum
+  let lump;
+  if(currentGame === 'f5') {
+    lump = jackpot;
+  } else if(lumpMode === 'manual') {
+    lump = parseFloat(document.getElementById('lumpManualInput').value)||jackpot*0.6;
+  } else {
+    lump = jackpot * (LUMP_RATIOS[currentGame]||0.60);
+  }
+
+  // Step 2: Federal tax (actual liability)
+  const fedData = calcFederal(lump);
+  const fedTax = fedData.effectiveTax;
+
+  // Step 3: State tax
+  const stateRate = getStateRate(stateCode);
+  const stateTax = lump * stateRate;
+
+  // Step 4: Local tax
+  const localRate = (localPct||0) / 100;
+  const localTax = lump * localRate;
+
+  // Step 5: Advisor fee (on lump sum pre-tax — common structure)
+  const advisorFee = advisorPct ? lump * (advisorPct/100) : 0;
+
+  // Step 6: Trust fee (flat)
+  const trustFeeAmt = trustFee || 0;
+
+  // Net
+  const totalDeductions = fedTax + stateTax + localTax + advisorFee + trustFeeAmt;
+  const net = lump - totalDeductions;
+  const keepPct = net/lump*100;
+
+  return {
+    jackpot, lump,
+    fedTax, fedEffective: fedData.effective*100,
+    stateRate: stateRate*100, stateTax,
+    localRate: localRate*100, localTax,
+    advisorFee, trustFeeAmt,
+    totalDeductions, net, keepPct
+  };
+}
+
+// ─── BACKWARD CALCULATION ────────────────────────────────────────────────────
+// Given desired net, work backwards to find required jackpot
+function calcBackward(desiredNet, stateCode, localPct, advisorPct, trustFee) {
+  if(!desiredNet || desiredNet <= 0) return null;
+
+  // We need: net = lump - fedTax(lump) - stateTax - localTax - advisorFee - trustFee
+  // fedTax is nonlinear (brackets), so iterate to solve
+  // For advisor fee: % of lump
+  // For trust: flat
+
+  const stateRate = getStateRate(stateCode);
+  const localRate = (localPct||0)/100;
+  const advisorRate = advisorPct ? advisorPct/100 : 0;
+  const trustFlat = trustFee || 0;
+
+  // Binary search for lump sum that gives desired net
+  let lo = desiredNet, hi = desiredNet * 10;
+  for(let i=0; i<80; i++) {
+    const mid = (lo+hi)/2;
+    const fed = federalTax(mid);
+    const state = mid*stateRate;
+    const local = mid*localRate;
+    const adv = mid*advisorRate;
+    const net = mid - fed - state - local - adv - trustFlat;
+    if(net < desiredNet) lo = mid; else hi = mid;
+  }
+  const lump = (lo+hi)/2;
+
+  // Now back-calculate jackpot from lump
+  const lumpRatio = currentGame === 'f5' ? 1.0 : (LUMP_RATIOS[currentGame]||0.60);
+  const jackpot = lump / lumpRatio;
+
+  const fedTax = federalTax(lump);
+  const stateTax = lump*stateRate;
+  const localTax = lump*localRate;
+  const advisorFee = lump*advisorRate;
+  const totalDeductions = fedTax + stateTax + localTax + advisorFee + trustFlat;
+
+  return {
+    desiredNet, lump, jackpot,
+    fedTax, stateRate:stateRate*100, stateTax,
+    localRate:localRate*100, localTax,
+    advisorFee, trustFeeAmt:trustFlat,
+    totalDeductions
+  };
+}
+
+// ─── RENDER FORWARD ───────────────────────────────────────────────────────────
+function renderForwardResults() {
+  const jackpot = parseFloat(document.getElementById('jackpotInput').value)||0;
+  const stateCode = document.getElementById('stateSelect').value;
+  const localPct = parseFloat(document.getElementById('localTaxInput').value)||0;
+  const advisorOn = document.getElementById('toggleAdvisor').checked;
+  const advisorPct = advisorOn ? parseFloat(document.getElementById('advisorFeeInput').value)||0 : 0;
+  const trustOn = document.getElementById('toggleTrust').checked;
+  const trustFee = trustOn ? parseFloat(document.getElementById('trustFeeInput').value)||0 : 0;
+
+  const el = document.getElementById('forwardResults');
+
+  if(!jackpot) { el.innerHTML=''; return; }
+
+  const r = calcForward(jackpot, stateCode, localPct, advisorPct, trustFee);
+  if(!r) { el.innerHTML=''; return; }
+
+  const stateName = (STATE_TAXES.find(s=>s.code===stateCode)||{name:stateCode}).name;
+  const caNote = stateCode==='CA' ? '<span class="badge">CA Exempt</span>' : '';
+
+  el.innerHTML = `
+    <div class="results-card">
+      <div class="results-header">
+        <div class="results-headline">Your Take-Home</div>
+        <div class="results-amount">$${fmtM(r.net)}</div>
+        <div class="results-sub">After all taxes &amp; fees · ${r.keepPct.toFixed(1)}% kept</div>
+      </div>
+      <div class="pct-bar-wrap">
+        <div class="pct-bar-label"><span>Keep Rate</span><span>${r.keepPct.toFixed(1)}%</span></div>
+        <div class="pct-bar-track"><div class="pct-bar-fill" style="width:${Math.max(r.keepPct,0)}%"></div></div>
+      </div>
+      <div class="result-row">
+        <div class="result-label">Advertised Jackpot</div>
+        <div class="result-val">$${fmt(r.jackpot)}</div>
+      </div>
+      <div class="result-row deduction">
+        <div class="result-label">Cash Lump Sum${currentGame!=='f5'?' (~'+Math.round((r.lump/r.jackpot)*100)+'%)':''}</div>
+        <div class="result-val">$${fmt(r.lump)}</div>
+      </div>
+      <div class="result-row" style="background:rgba(255,255,255,0.02)">
+        <div class="result-label" style="color:var(--white-dim);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;">— Deductions —</div>
+        <div></div>
+      </div>
+      <div class="result-row deduction">
+        <div>
+          <div class="result-label">Federal Income Tax</div>
+          <span class="result-label-sub">${r.fedEffective.toFixed(1)}% effective (2026 brackets, single)</span>
+        </div>
+        <div class="result-val">−$${fmt(r.fedTax)}</div>
+      </div>
+      <div class="result-row deduction">
+        <div>
+          <div class="result-label">State Tax · ${stateName}${caNote}</div>
+          <span class="result-label-sub">${r.stateRate.toFixed(2)}% flat rate</span>
+        </div>
+        <div class="result-val">−$${fmt(r.stateTax)}</div>
+      </div>
+      ${r.localTax > 0 ? `
+      <div class="result-row deduction">
+        <div>
+          <div class="result-label">Local / City Tax</div>
+          <span class="result-label-sub">${r.localRate.toFixed(2)}%</span>
+        </div>
+        <div class="result-val">−$${fmt(r.localTax)}</div>
+      </div>` : ''}
+      ${r.advisorFee > 0 ? `
+      <div class="result-row deduction">
+        <div>
+          <div class="result-label">Attorney / Advisor Fee</div>
+          <span class="result-label-sub">${advisorPct}% of lump sum</span>
+        </div>
+        <div class="result-val">−$${fmt(r.advisorFee)}</div>
+      </div>` : ''}
+      ${r.trustFeeAmt > 0 ? `
+      <div class="result-row deduction">
+        <div>
+          <div class="result-label">Trust / LLC Setup</div>
+          <span class="result-label-sub">One-time flat fee</span>
+        </div>
+        <div class="result-val">−$${fmt(r.trustFeeAmt)}</div>
+      </div>` : ''}
+      <div class="result-row subtotal">
+        <div class="result-label">Total Deducted</div>
+        <div class="result-val">−$${fmt(r.totalDeductions)}</div>
+      </div>
+      <div class="result-row final">
+        <div class="result-label">You Walk Away With</div>
+        <div class="result-val">$${fmt(r.net)}</div>
+      </div>
+    </div>
+    <div class="info-note">Federal tax uses 2026 IRS single-filer brackets.<br>State rates current as of 2024–2025 tax year.<br>Consult a CPA before claiming any prize.</div>
+  `;
+}
+
+// ─── RENDER BACKWARD ──────────────────────────────────────────────────────────
+function renderBackwardResults() {
+  const desiredNet = parseFloat(document.getElementById('targetNetInput').value)||0;
+  const stateCode = document.getElementById('stateSelectBack').value;
+  const localPct = parseFloat(document.getElementById('localTaxInputBack').value)||0;
+  const advisorOn = document.getElementById('toggleAdvisorBack').checked;
+  const advisorPct = advisorOn ? parseFloat(document.getElementById('advisorFeeInputBack').value)||0 : 0;
+  const trustOn = document.getElementById('toggleTrustBack').checked;
+  const trustFee = trustOn ? parseFloat(document.getElementById('trustFeeInputBack').value)||0 : 0;
+
+  const el = document.getElementById('backwardResults');
+  if(!desiredNet) { el.innerHTML=''; return; }
+
+  const r = calcBackward(desiredNet, stateCode, localPct, advisorPct, trustFee);
+  if(!r) { el.innerHTML=''; return; }
+
+  const stateName = (STATE_TAXES.find(s=>s.code===stateCode)||{name:stateCode}).name;
+  const lumpRatio = LUMP_RATIOS[currentGame]||0.60;
+  const gameLabel = {f5:'Fantasy 5',pb:'Powerball',mm:'Mega Millions',custom:'Custom Game'}[currentGame];
+
+  el.innerHTML = `
+    <div class="target-result">
+      <div class="target-eyebrow">Jackpot Needed · ${gameLabel}</div>
+      <div class="target-amount">$${fmtM(r.jackpot)}</div>
+      <div class="target-desc">
+        Advertised jackpot needed to net $${fmtM(r.desiredNet)}<br>
+        Cash lump sum: $${fmtM(r.lump)} · ${stateName} state tax
+      </div>
+    </div>
+    <div class="results-card" style="margin-top:16px;">
+      <div class="result-row">
+        <div class="result-label">Required Advertised Jackpot</div>
+        <div class="result-val">$${fmt(r.jackpot)}</div>
+      </div>
+      <div class="result-row">
+        <div class="result-label">Cash Lump Sum (${currentGame!=='f5'?Math.round(lumpRatio*100)+'%':'Cash'})</div>
+        <div class="result-val">$${fmt(r.lump)}</div>
+      </div>
+      <div class="result-row deduction">
+        <div>
+          <div class="result-label">Federal Tax</div>
+          <span class="result-label-sub">2026 brackets, single filer</span>
+        </div>
+        <div class="result-val">−$${fmt(r.fedTax)}</div>
+      </div>
+      <div class="result-row deduction">
+        <div>
+          <div class="result-label">State Tax · ${stateName}</div>
+          <span class="result-label-sub">${r.stateRate.toFixed(2)}%</span>
+        </div>
+        <div class="result-val">−$${fmt(r.stateTax)}</div>
+      </div>
+      ${r.localTax > 0 ? `
+      <div class="result-row deduction">
+        <div>
+          <div class="result-label">Local / City Tax</div>
+          <span class="result-label-sub">${r.localRate.toFixed(2)}%</span>
+        </div>
+        <div class="result-val">−$${fmt(r.localTax)}</div>
+      </div>` : ''}
+      ${r.advisorFee > 0 ? `
+      <div class="result-row deduction">
+        <div>
+          <div class="result-label">Advisor Fee</div>
+          <span class="result-label-sub">${advisorPct}%</span>
+        </div>
+        <div class="result-val">−$${fmt(r.advisorFee)}</div>
+      </div>` : ''}
+      ${r.trustFeeAmt > 0 ? `
+      <div class="result-row deduction">
+        <div>
+          <div class="result-label">Trust / LLC Setup</div>
+          <span class="result-label-sub">Flat fee</span>
+        </div>
+        <div class="result-val">−$${fmt(r.trustFeeAmt)}</div>
+      </div>` : ''}
+      <div class="result-row subtotal">
+        <div class="result-label">Total Deducted</div>
+        <div class="result-val">−$${fmt(r.totalDeductions)}</div>
+      </div>
+      <div class="result-row final">
+        <div class="result-label">Your Target Net</div>
+        <div class="result-val">$${fmt(r.desiredNet)}</div>
+      </div>
+    </div>
+    <div class="info-note">Federal tax uses 2026 IRS single-filer brackets.<br>Results are estimates. Consult a tax professional.</div>
+  `;
+}
+
+// ─── FORMAT ──────────────────────────────────────────────────────────────────
+function fmt(n) {
+  if(!n && n!==0) return '—';
+  return Math.round(n).toLocaleString('en-US');
+}
+
+function fmtM(n) {
+  if(!n && n!==0) return '—';
+  if(Math.abs(n) >= 1e9) return '$'+(n/1e9).toFixed(2)+'B';
+  if(Math.abs(n) >= 1e6) return (n/1e6).toFixed(2)+'M';
+  return Math.round(n).toLocaleString('en-US');
+}
+
+// ─── START ───────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
