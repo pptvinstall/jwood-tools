@@ -45,11 +45,14 @@ class StatisticalEngine {
     }
 }
 
+// Share left after what is held back up front: 24% federal and 4.99% Georgia (2026).
+// Most jackpot winners owe more federal tax later. Winner's Cut shows the full estimate.
+const AFTER_WITHHOLDING = 1 - 0.24 - 0.0499;
+
 // --- ⚙️ GAME CONFIG ---
 const GAMES = [
   { key: "pb", label: "Powerball", path: "/api/pb", mainMax: 69, mainCount: 5, hasSpecial: true, specialMax: 26, color: "from-red-600 to-red-900" },
-  { key: "mm", label: "Mega Millions", path: "/api/mm", mainMax: 70, mainCount: 5, hasSpecial: true, specialMax: 25, color: "from-yellow-500 to-yellow-700" },
-  { key: "cash4life", label: "Cash4Life", path: "/api/cash4life", mainMax: 60, mainCount: 5, hasSpecial: true, specialMax: 4, color: "from-emerald-600 to-emerald-900" },
+  { key: "mm", label: "Mega Millions", path: "/api/mm", mainMax: 70, mainCount: 5, hasSpecial: true, specialMax: 24, color: "from-yellow-500 to-yellow-700" },
   { key: "ga_fantasy5", label: "GA Fantasy 5", path: "/api/ga/fantasy5", mainMax: 42, mainCount: 5, hasSpecial: false, color: "from-blue-600 to-blue-900" }
 ];
 
@@ -137,7 +140,7 @@ function GeorgiaLotteryHub() {
       )}
 
       {/* GAME SELECTOR */}
-      <div className="p-4 grid grid-cols-4 gap-2">
+      <div className="p-4 grid grid-cols-3 gap-2">
         {GAMES.map(g => (
             <button 
                 key={g.key}
@@ -167,9 +170,9 @@ function GeorgiaLotteryHub() {
                     </div>
                     {/* Tax Calc Mini */}
                     <div className="text-right">
-                         <div className="text-[10px] text-emerald-300 uppercase">Est. Take Home</div>
+                         <div className="text-[10px] text-emerald-300 uppercase">After Withholding</div>
                          <div className="font-mono font-bold text-emerald-300">
-                            {activeData.cash ? formatCurrency(activeData.cash * 0.7025) : "—"}
+                            {activeData.cash ? formatCurrency(activeData.cash * AFTER_WITHHOLDING) : "—"}
                          </div>
                     </div>
                 </div>
