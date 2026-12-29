@@ -1,4 +1,4 @@
-const CACHE_NAME = "ga-lotto-hub-v2"; // bump when you change any app file so installed copies update
+const CACHE_NAME = "ga-lotto-hub-v3"; // bump when you change any app file so installed copies update
 const ASSETS = [
   "./",
   "./index.html",

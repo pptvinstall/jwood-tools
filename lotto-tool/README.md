@@ -1,6 +1,6 @@
 # Georgia Lottery Hub (GA HUB)
 
-A phone-friendly lottery app for Powerball, Mega Millions, Cash4Life and Georgia Fantasy 5. It shows the latest jackpots and draws, and builds "smart pick" numbers from past results. You can add it to your home screen like an app.
+A phone-friendly lottery app for Powerball, Mega Millions and Georgia Fantasy 5. It shows the latest jackpots and draws, and builds "smart pick" numbers from past results. You can add it to your home screen like an app.
 
 Lottery draws are random. Smart picks are for fun and don't raise your odds.
 
@@ -25,5 +25,5 @@ Phones that installed the app keep a saved copy. When you change any file, raise
 <summary>Advanced details</summary>
 
 - React 18.3.1, Babel standalone 8.1.7 and the Tailwind CDN load from the web. Versions are pinned so a new library release can't break the app.
-- Worker endpoints: `/api/pb`, `/api/mm`, `/api/cash4life`, `/api/ga/fantasy5`.
+- Worker endpoints: `/api/pb`, `/api/mm`, `/api/ga/fantasy5`.
 </details>

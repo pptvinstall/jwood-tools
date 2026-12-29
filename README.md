@@ -8,7 +8,7 @@ One GitHub Pages site for JWood's static browser calculators.
 | --- | --- | --- |
 | [`wealthscope/`](wealthscope/) | WealthScope | Investment, tax, fee, inflation, withdrawal and annuity projections. |
 | [`winnerscut/`](winnerscut/) | Winner's Cut | Lottery jackpot take-home calculator and target-net-to-jackpot reverse calculator. |
-| [`lotto-tool/`](lotto-tool/) | Georgia Lottery Hub | Phone-friendly lottery app for Powerball, Mega Millions, Cash4Life and Georgia Fantasy 5. |
+| [`lotto-tool/`](lotto-tool/) | Georgia Lottery Hub | Phone-friendly lottery app for Powerball, Mega Millions and Georgia Fantasy 5. |
 
 ## Origin
 
